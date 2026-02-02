@@ -1,0 +1,31 @@
+Key Improvements:
+Smart Auto-Selection: If the table is empty (existingGroups is empty), the app now skips the selection screen entirely and goes straight to the "How many guests?" screen. This creates a seamless experience for the first customer.
+Clear "Occupied" State: If the table is occupied, the user sees a dedicated "Table Busy" lobby screen with two distinct, visually separated sections:
+"Join Friends" Section (Blue): Clearly lists the existing groups (e.g., "Sushil (Host)", "Couple B") with a "Join" button. This links the new user to that existing bill.
+"Separate Bill" Section (Green): A separate card labeled "Sharing table?" or "Separate Bill". Clicking this starts a completely isolated order session, enabling table sharing without mixing bills.
+
+
+Admin Side
+To correctly implement the Shared Table functionality with distinct groups, named groups in the Admin UI, and deep-linking to specific group sessions in the Customer App, I will update AdminTableManager.tsx, TableDetailModal.tsx, and CustomerApp.tsx.
+1. components/admin/tables/AdminTableManager.tsx
+Change: Updated handleBookTable to support creating multiple groups. If the table is already occupied, it adds a new group rather than overwriting the table state.
+
+
+Summary of Changes
+Updated AdminTableManager.tsx:
+Enhanced handleBookTable to handle multiple groups. It now creates a TableGroup object with a unique ID and name when adding a new booking.
+If the table is already occupied, it appends the new group to the existing groups array instead of overwriting the entire table state.
+This ensures the "Shared Table" logic (multiple groups per table) is data-backed.
+Updated TableDetailModal.tsx:
+Added an input field for "Group Name (Optional)" in the booking section. This allows the admin to label groups (e.g., "Family A", "Sushil") as per your requirement.
+Updated the "Menu" button: It now appends &session={activeGroupId} to the URL. This passes the specific group context to the Customer App.
+The modal now correctly displays tabs for each group and switches the view context (Active Orders, Bill) based on the selected tab.
+Updated CustomerApp.tsx:
+Added logic to check for the session URL parameter.
+If source=admin AND session is present:
+It immediately sets the session ID to the one provided by the admin.
+It sets hasSelectedSeats(true) to bypass the "How many people?" screen, taking the user directly to the menu (Home view).
+Refined the order filtering logic to ensure the app only shows orders belonging to the current sessionId.
+Visual & Behavioral Result
+Admin Side: When you have an occupied table, you can now add another group and optionally name it. Tabs will appear at the top of the modal (e.g., "Main", "Couple B"). Clicking "Menu" while on a specific tab opens the menu for that specific group.
+User App (Staff Mode): When the admin clicks "Menu", the app opens instantly on the Home screen (Menu), skipping the seat selection, and any order placed is strictly linked to the selected group tab in the Admin panel.
